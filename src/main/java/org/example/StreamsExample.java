@@ -4,12 +4,17 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
+
 public class StreamsExample {
 
     public static void main(final String[] args) {
 
         List<Author> authors = Library.getAuthors();
-        
+
         banner("Authors information");
         // SOLVED With functional interfaces declared
         Consumer<Author> authorPrintConsumer = new Consumer<Author>() {
@@ -28,28 +33,77 @@ public class StreamsExample {
             .forEach(System.out::println);
 
         banner("Active authors");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        Predicate<Author> activeAuthorsPredicate = new Predicate<Author>() {
+            @Override
+            public boolean test(Author author) {
+                return author.active;
+            }
+        };
+        authors.stream().filter(activeAuthorsPredicate).forEach(authorPrintConsumer);
+
+
 
         banner("Active authors - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        authors.stream().filter(author -> author.active).forEach(System.out::println);
 
         banner("Active books for all authors");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+
+        Function<Author, Stream<Book>> mapAuthorToAuthorBookStreamFunction = new Function<Author, Stream<Book>>() {
+            @Override
+            public Stream<Book> apply(Author author) {
+                return author.books.stream();
+            }
+        };
+
+        Predicate<Book> publishedBookPredicate = new Predicate<Book>() {
+            @Override
+            public boolean test(Book book) {
+                return book.published;
+            }
+        };
+
+        Consumer<Book> printBookConsumer = System.out::println;
+
+        authors.stream().flatMap(mapAuthorToAuthorBookStreamFunction).filter(publishedBookPredicate).forEach(printBookConsumer);
 
         banner("Active books for all authors - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        authors.stream().flatMap(author -> author.books.stream()).filter(book -> book.published).forEach(System.out::println);
+
 
         banner("Average price for all books in the library");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        ToIntFunction<Book> mapBookToPriceFunc = book -> book.price;
+        double avg = authors.stream().flatMap(mapAuthorToAuthorBookStreamFunction).mapToInt(mapBookToPriceFunc).average().orElse(0);
+        System.out.println("Avg is " + avg);
+
+
 
         banner("Average price for all books in the library - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        avg = authors.stream().flatMap(author -> author.books.stream()).mapToInt(book -> book.price).average().orElse(0);
+        System.out.println("Avg is " + avg);
 
         banner("Active authors that have at least one published book");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+
+        Predicate<Author> activeAuthorWithPublishedBookPredicate = new Predicate<Author>() {
+            @Override
+            public boolean test(Author author) {
+                return activeAuthorsPredicate.test(author)
+                        && mapAuthorToAuthorBookStreamFunction.apply(author).anyMatch(publishedBookPredicate);
+            }
+        };
+        authors.stream().filter(activeAuthorWithPublishedBookPredicate).forEach(authorPrintConsumer);
+
+
 
         banner("Active authors that have at least one published book - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        authors.stream().filter(author -> author.active && author.books.stream().anyMatch(book -> book.published)).forEach(System.out::println);
 
     }
 
