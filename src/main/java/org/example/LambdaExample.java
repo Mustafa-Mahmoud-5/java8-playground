@@ -30,30 +30,78 @@ public class LambdaExample {
         // SOLVED With functional interfaces used directly
         repository.select(user -> user.active, null);
 
+
         banner("Listing users with age > 5 sorted by name");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        Predicate<User> ageAbove5Predicate = new Predicate<User>() {
+            @Override
+            public boolean test(User user) {
+                return user.age > 5;
+            }
+        };
+
+        Comparator<User> sortByNameAscComparator = new Comparator<User>() {
+            @Override
+            public int compare(User a, User b) {
+                return a.name.compareTo(b.name);
+            }
+        };
+        repository.select(ageAbove5Predicate, sortByNameAscComparator);
+
+
 
         banner("Listing users with age > 5 sorted by name - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        repository.select(user -> user.age > 5, (user1, user2) -> user1.name.compareTo(user2.name));
+
 
         banner("Listing users with age < 10 sorted by age");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        Predicate<User> smallerThan10Predicate = user -> user.age < 10;
+        Comparator<User> sortedByAgeComparator = (user1, user2) -> {
+            return Integer.valueOf(user1.age).compareTo(Integer.valueOf(user2.age));
+        };
+        repository.select(smallerThan10Predicate, sortByNameAscComparator);
 
         banner("Listing users with age < 10 sorted by age - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        repository.select(user -> user.age < 10, (u1, u2) -> Integer.compare(u1.age, u2.age));
 
         banner("Listing active users sorted by name");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        Predicate<User> activeUsersPredicate = new Predicate<User>() {
+            @Override
+            public boolean test(User user) {
+                return user.active;
+            }
+        };
+
+        Comparator<User> sortByNameComparator= new Comparator<User>() {
+            public int compare(User u1, User u2) {
+                return u1.name.compareTo(u2.name);
+            }
+        };
+        repository.select(activeUsersPredicate, sortByNameComparator);
 
         banner("Listing active users sorted by name - lambda");
-        // TODO With functional interfaces used directly
+        // SOLVED With functional interfaces used directly
+        repository.select(user -> user.active, (u1, u2) -> u1.name.compareTo(u2.name));
 
         banner("Listing active users with age > 8 sorted by name");
-        // TODO With functional interfaces declared
+        // SOLVED With functional interfaces declared
+        Predicate<User> activeAndAgeGreaterThan8Predicate = new Predicate<User>() {
+            @Override
+            public boolean test(User user) {
+                // iam trying to re-use previous predicates
+                return activeUsersPredicate.test(user) && user.age > 8;
+            }
+        };
+        repository.select(activeAndAgeGreaterThan8Predicate, sortByNameComparator);
+
 
         banner("Listing active users with age > 8 sorted by name - lambda");
-        // TODO With functional interfaces used directly
-
+        // SOLVED With functional interfaces used directly
+        repository.select(user -> user.age > 8 && user.active, (u1, u2) -> u1.name.compareTo(u2.name));
     }
 
     private static void banner(final String m) {
